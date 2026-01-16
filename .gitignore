@@ -1,0 +1,19 @@
+# Build files
+*.o
+*.iso
+*.bin
+*.tmp
+
+# Directories
+build/
+isodir/
+
+# IDE and temporary files
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Other
+SimpleOS_Final.iso
+myos_final.iso
