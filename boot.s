@@ -26,7 +26,7 @@ global _start
 extern kernel_main
 
 _start:
-    mov esp, 0x90000
+    mov esp, stack_top
     
     ; Push multiboot info
     push ebx  ; Multiboot info structure
@@ -39,9 +39,12 @@ _start:
     hlt
     jmp .hang
 
+; =============================================================================
 ; GDT loading function
+; =============================================================================
 global gdt_flush
 extern gdt_ptr
+
 gdt_flush:
     lgdt [gdt_ptr]
     mov ax, 0x10
@@ -54,14 +57,19 @@ gdt_flush:
 .flush:
     ret
 
+; =============================================================================
 ; IDT loading function
+; =============================================================================
 global idt_load
 extern idt_ptr
+
 idt_load:
     lidt [idt_ptr]
     ret
 
+; =============================================================================
 ; ISR stubs (0-31)
+; =============================================================================
 %macro ISR_NOERRCODE 1
 global isr%1
 isr%1:
@@ -96,7 +104,7 @@ ISR_ERRCODE   13
 ISR_ERRCODE   14
 ISR_NOERRCODE 15
 ISR_NOERRCODE 16
-ISR_NOERRCODE 17
+ISR_ERRCODE   17
 ISR_NOERRCODE 18
 ISR_NOERRCODE 19
 ISR_NOERRCODE 20
@@ -109,10 +117,12 @@ ISR_NOERRCODE 26
 ISR_NOERRCODE 27
 ISR_NOERRCODE 28
 ISR_NOERRCODE 29
-ISR_NOERRCODE 30
+ISR_ERRCODE   30
 ISR_NOERRCODE 31
 
+; =============================================================================
 ; IRQ stubs
+; =============================================================================
 %macro IRQ 2
 global irq%1
 irq%1:
@@ -139,7 +149,11 @@ IRQ 13, 45
 IRQ 14, 46
 IRQ 15, 47
 
+; =============================================================================
+; ISR Common Stub
+; =============================================================================
 extern isr_handler
+
 isr_common_stub:
     pusha
     push ds
@@ -166,7 +180,11 @@ isr_common_stub:
     add esp, 8
     iret
 
+; =============================================================================
+; IRQ Common Stub
+; =============================================================================
 extern irq_handler
+
 irq_common_stub:
     pusha
     push ds
